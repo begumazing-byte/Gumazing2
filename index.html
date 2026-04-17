@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gumazing × Guardian Singapore — Financial Model Walkthrough</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1F3864;
+    --accent: #2E75B6;
+    --green: #548235;
+    --red: #C00000;
+    --amber: #BF8F00;
+    --soft-green: #E2EFDA;
+    --soft-red: #FCE4E4;
+    --soft-amber: #FFF2CC;
+    --soft-blue: #D9E2F3;
+    --bg: #F7F8FA;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'DM Sans', 'Segoe UI', sans-serif; background: #fff; color: #333; }
+
+  .header { text-align: center; padding: 28px 16px 12px; }
+  .header .tag { font-size: 11px; font-weight: 700; letter-spacing: 2px; color: var(--accent); margin-bottom: 4px; }
+  .header h1 { font-size: 24px; font-weight: 800; color: var(--navy); }
+  .header .sub { font-size: 13px; color: #888; margin-top: 4px; }
+
+  .nav { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; padding: 10px 16px 18px; max-width: 820px; margin: 0 auto; }
+  .nav button { border: 1.5px solid #DDE0E6; background: #fff; color: var(--navy); border-radius: 20px; padding: 5px 13px; font-size: 11.5px; font-weight: 600; cursor: pointer; transition: all 0.2s; font-family: inherit; display: flex; align-items: center; gap: 4px; }
+  .nav button:hover { border-color: var(--navy); }
+  .nav button.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+  .content-wrap { max-width: 800px; margin: 0 auto; padding: 0 12px; }
+  .content { background: var(--bg); border-radius: 16px; padding: 28px; min-height: 420px; border: 1px solid #E0E4EA; }
+  .content .section-title { font-size: 19px; font-weight: 700; color: var(--navy); margin-bottom: 2px; }
+  .content .section-sub { font-size: 13px; color: #888; margin-bottom: 18px; }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .section p { font-size: 14.5px; line-height: 1.75; color: #444; margin-bottom: 16px; }
+  .section b { color: var(--navy); }
+
+  .card { background: #fff; border-radius: 12px; padding: 20px; border: 1px solid #E0E4EA; margin-bottom: 16px; }
+  .card-title { font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 12px; letter-spacing: 0.3px; }
+
+  .callout { padding: 16px; border-radius: 8px; margin-top: 16px; }
+  .callout.green { background: var(--soft-green); border: 1px solid var(--green); }
+  .callout.red { background: var(--soft-red); border: 1px solid var(--red); }
+  .callout.amber { background: var(--soft-amber); border: 1px solid var(--amber); }
+  .callout .callout-label { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .callout .callout-label.green { color: var(--green); }
+  .callout .callout-label.red { color: var(--red); }
+  .callout .callout-label.amber { color: var(--amber); }
+  .callout .callout-body { font-size: 13px; color: #444; line-height: 1.6; }
+
+  .row-item { display: flex; gap: 12px; align-items: center; padding: 8px 12px; margin-bottom: 4px; border-radius: 6px; }
+  .row-circle { min-width: 24px; height: 24px; border-radius: 50%; background: var(--navy); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
+  .row-label { font-weight: 700; font-size: 13px; color: var(--navy); }
+  .row-desc { font-size: 12px; color: #555; margin-left: 8px; }
+
+  .waterfall-row { margin-bottom: 8px; }
+  .waterfall-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; }
+  .waterfall-label { font-size: 12px; }
+  .waterfall-amount { font-size: 13px; font-weight: 700; font-family: 'DM Mono', monospace; }
+  .waterfall-bar { height: 6px; background: #F0F0F0; border-radius: 3px; overflow: hidden; }
+  .waterfall-fill { height: 100%; border-radius: 3px; transition: width 0.5s; }
+  .waterfall-note { font-size: 10px; color: #999; margin-top: 2px; }
+
+  .promo-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin-bottom: 4px; border-radius: 6px; }
+  .promo-depth { min-width: 95px; font-weight: 700; font-size: 13px; color: var(--navy); }
+  .promo-detail { flex: 1; font-size: 11px; color: #666; }
+  .promo-profit { text-align: right; }
+  .promo-profit .val { font-size: 15px; font-weight: 700; font-family: monospace; }
+  .promo-profit .verdict { font-size: 10px; font-weight: 600; }
+
+  .scenario-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .scenario-card { border-radius: 10px; padding: 16px; text-align: center; border-width: 2px; border-style: solid; }
+  .scenario-card .name { font-size: 11px; font-weight: 700; color: var(--navy); letter-spacing: 1px; }
+  .scenario-card .pct { font-size: 28px; font-weight: 800; color: var(--navy); margin: 4px 0; }
+  .scenario-card .stores { font-size: 11px; color: #666; }
+  .scenario-card .divider { border-top: 1px solid rgba(0,0,0,0.1); margin: 10px 0; padding-top: 10px; }
+  .scenario-card .metric-label { font-size: 12px; color: #666; }
+  .scenario-card .metric-val { font-size: 16px; font-weight: 700; }
+  .scenario-card .verdict-pill { margin-top: 8px; font-size: 11px; font-weight: 700; background: rgba(255,255,255,0.6); padding: 4px 8px; border-radius: 4px; }
+
+  .cashflow-row { display: flex; gap: 12px; align-items: stretch; margin-bottom: 8px; }
+  .cashflow-month { min-width: 36px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; color: var(--navy); }
+  .cashflow-body { flex: 1; padding: 8px 12px; border-radius: 6px; border: 1px solid; }
+  .cashflow-body .top { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 11px; }
+  .cashflow-body .events { font-size: 11px; color: #666; }
+
+  .breakeven-grid { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 8px; align-items: center; text-align: center; margin-bottom: 16px; }
+  .be-box { padding: 12px; border-radius: 8px; }
+  .be-box .label { font-size: 11px; color: #666; }
+  .be-box .val { font-size: 18px; font-weight: 700; }
+  .be-box .note { font-size: 10px; color: #888; }
+  .be-divider { font-size: 20px; color: #CCC; }
+
+  .spend-row { margin-bottom: 12px; }
+  .spend-top { display: flex; justify-content: space-between; align-items: center; }
+  .spend-name { font-size: 13px; font-weight: 600; color: var(--navy); }
+  .spend-val { font-size: 13px; font-weight: 700; color: var(--accent); font-family: monospace; }
+  .spend-bar { height: 8px; background: #F0F0F0; border-radius: 4px; margin: 4px 0; overflow: hidden; }
+  .spend-fill { height: 100%; background: var(--accent); border-radius: 4px; }
+  .spend-meta { display: flex; justify-content: space-between; font-size: 11px; color: #888; }
+
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .stat-box { padding: 16px; border-radius: 8px; text-align: center; }
+  .stat-box .stat-label { font-size: 11px; color: #666; }
+  .stat-box .stat-val { font-size: 28px; font-weight: 800; margin: 2px 0; }
+  .stat-box .stat-note { font-size: 11px; color: #666; }
+
+  .tornado-row { margin-bottom: 12px; }
+  .tornado-top { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .tornado-driver { font-size: 12px; font-weight: 600; color: var(--navy); }
+  .tornado-swing { font-size: 12px; font-weight: 700; color: var(--accent); font-family: monospace; }
+  .tornado-bar { display: flex; align-items: center; gap: 4px; }
+  .tornado-left { flex: 1; display: flex; justify-content: flex-end; }
+  .tornado-right { flex: 1; }
+  .tornado-red { height: 16px; background: var(--soft-red); border-radius: 4px 0 0 4px; }
+  .tornado-green { height: 16px; background: var(--soft-green); border-radius: 0 4px 4px 0; }
+  .tornado-mid { width: 2px; height: 20px; background: var(--navy); }
+  .tornado-note { font-size: 10px; color: #888; text-align: center; margin-top: 2px; }
+
+  .ask-row { padding: 16px; margin-bottom: 8px; border-radius: 8px; border-left: 4px solid; }
+  .ask-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .ask-name { font-size: 14px; font-weight: 700; color: var(--navy); }
+  .ask-value { font-size: 14px; font-weight: 700; font-family: monospace; }
+  .ask-body { font-size: 12px; color: #555; line-height: 1.5; }
+
+  .listing-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 6px; margin-bottom: 4px; }
+  .listing-row:nth-child(odd) { background: #F9FAFB; }
+  .listing-name { font-size: 13px; font-weight: 600; color: var(--navy); }
+  .listing-calc { font-size: 11px; color: #888; }
+  .listing-total { font-size: 15px; font-weight: 700; color: var(--navy); font-family: monospace; }
+  .listing-note { font-size: 10px; color: #888; }
+
+  .timeline-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .timeline-box { text-align: center; padding: 12px; border-radius: 8px; background: var(--soft-blue); }
+  .timeline-box .day { font-size: 20px; font-weight: 800; color: var(--navy); }
+  .timeline-box .label { font-size: 12px; font-weight: 600; color: var(--navy); margin-top: 4px; }
+  .timeline-box .note { font-size: 10px; color: #666; margin-top: 2px; }
+
+  .footer-nav { display: flex; justify-content: space-between; padding: 14px 0 28px; max-width: 800px; margin: 0 auto; }
+  .footer-nav button { border: 1px solid #DDE0E6; background: #fff; border-radius: 8px; padding: 8px 18px; font-size: 12px; font-weight: 600; color: var(--navy); cursor: pointer; font-family: inherit; transition: all 0.15s; }
+  .footer-nav button:hover:not(:disabled) { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .footer-nav button:disabled { color: #CCC; cursor: default; }
+  .footer-nav button.next { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .footer-nav button.next:disabled { background: #fff; color: #CCC; border-color: #DDE0E6; }
+  .footer-nav .page { font-size: 12px; color: #999; align-self: center; }
+
+  @media (max-width: 640px) {
+    .scenario-grid { grid-template-columns: 1fr; }
+    .breakeven-grid { grid-template-columns: 1fr; gap: 4px; }
+    .be-divider { display: none; }
+    .stat-grid { grid-template-columns: 1fr; }
+    .timeline-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="tag">GUMAZING × GUARDIAN SINGAPORE</div>
+  <h1>Financial Model Walkthrough</h1>
+  <div class="sub">Click any section below to understand the model</div>
+</div>
+
+<div class="nav" id="nav"></div>
+
+<div class="content-wrap">
+  <div class="content" id="content"></div>
+</div>
+
+<div class="footer-nav content-wrap">
+  <button id="prev" onclick="go(-1)">← Previous</button>
+  <span class="page" id="pageNum"></span>
+  <button id="next" class="next" onclick="go(1)">Next →</button>
+</div>
+
+<script>
+const sections = [
+  {
+    icon: "🗺️", title: "How the Model Works", sub: "The big picture",
+    html: `
+      <p>Think of the model as a <b>money waterfall</b>. A customer pays S$32.90 at a Guardian store. That money gets split between many parties before anything reaches your pocket. The model tracks every split, every fee, every cost — then multiplies it across thousands of units to see if you make or lose money.</p>
+      <div class="card">
+        <div class="card-title">12 SHEETS — HOW THEY CONNECT</div>
+        ${[
+          ["Assumptions", "All inputs live here (blue cells). Change one number → entire model recalculates.", "var(--soft-blue)"],
+          ["Unit Economics", "Traces S$32.90 RRP down to your profit per unit (S$7.43). The core engine.", "var(--soft-green)"],
+          ["Promo Impact", "Shows what happens to that S$7.43 when Guardian runs discounts.", "var(--soft-red)"],
+          ["Listing & Setup", "Fixed costs to get into Guardian — fees, inventory, onboarding.", "var(--soft-amber)"],
+          ["Sales Buildup", "How many units you need to sell per store per day to hit S$1M.", "var(--soft-blue)"],
+          ["Marketing Plan", "Where the 8% A&P budget goes — promoters, influencers, sampling.", "var(--soft-green)"],
+          ["Scenarios (P&L)", "Full profit & loss for 3 scenarios: 30%, 50%, 80% store coverage.", "var(--soft-amber)"],
+          ["Working Capital", "Month-by-month cash in vs cash out — when you need money and when you get paid.", "var(--soft-red)"],
+          ["Sensitivity", "What-if analysis: how profit changes if price, velocity, or costs move.", "var(--soft-blue)"],
+          ["Risk Register", "12 risks scored by likelihood × impact with mitigations.", "var(--soft-red)"],
+          ["Negotiation Asks", "12 things to negotiate with Guardian, ranked by S$ value.", "var(--soft-green)"],
+          ["Executive Summary", "Dashboard pulling key numbers from all other sheets.", "var(--soft-blue)"],
+        ].map((s,i) => `<div class="row-item" style="background:${s[2]}"><div class="row-circle">${i+1}</div><div><span class="row-label">${s[0]}</span><span class="row-desc">${s[1]}</span></div></div>`).join("")}
+      </div>
+    `
+  },
+  {
+    icon: "💧", title: "The Money Waterfall", sub: "Where does S$32.90 go?",
+    html: `
+      <p>Every time a customer buys a 14-pack at Guardian for <b>S$32.90</b>, here's exactly who takes what cut:</p>
+      <div class="card">
+        ${[
+          ["Customer pays", "S$32.90", 100, "var(--navy)", "RRP including GST", false],
+          ["→ Government takes GST (9%)", "−S$2.72", 8, "#888", "Goes to IRAS, nobody keeps this", true],
+          ["→ Guardian takes retail margin (40%)", "−S$12.07", 37, "var(--red)", "Their gross profit for shelf space", true],
+          ["= Trade price (what Guardian pays you)", "S$18.11", 55, "var(--accent)", "This is your invoice price", false],
+          ["→ Guardian takes backend deductions (8%)", "−S$1.45", 4, "var(--red)", "Rebates + distribution + e-comm fees", true],
+          ["→ Channel rebates (airport/premium)", "−S$0.16", 1, "#888", "Extra fees for premium locations", true],
+          ["= Net selling price (what you actually get)", "S$16.50", 50, "var(--green)", "After ALL retail deductions", false],
+          ["→ Manufacturing cost", "−S$7.43", 23, "var(--red)", "USD 5.50 × 1.35 FX rate", true],
+          ["→ Shipping, warehouse, delivery", "−S$1.05", 3, "#888", "EU → Singapore → Guardian DC", true],
+          ["→ Wastage provision (expired stock)", "−S$0.59", 2, "#888", "7% of stock may expire unsold", true],
+          ["= YOUR PROFIT PER UNIT", "S$7.43", 23, "var(--green)", "Contribution margin", false],
+        ].map(r => `
+          <div class="waterfall-row">
+            <div class="waterfall-top">
+              <span class="waterfall-label" style="color:${r[5]?'#888':'var(--navy)'};font-weight:${r[5]?400:700}">${r[0]}</span>
+              <span class="waterfall-amount" style="color:${r[1].startsWith('−')?'var(--red)':'var(--green)'}">${r[1]}</span>
+            </div>
+            <div class="waterfall-bar"><div class="waterfall-fill" style="width:${r[2]}%;background:${r[3]}"></div></div>
+            <div class="waterfall-note">${r[4]}</div>
+          </div>
+        `).join("")}
+      </div>
+      <div class="callout green">
+        <div class="callout-label green">Key insight</div>
+        <div class="callout-body">Out of every S$32.90 a customer pays, you keep <b>S$7.43 (22.6%)</b>. Guardian keeps <b>S$13.52 (41%)</b>. The government gets <b>S$2.72</b>. Manufacturing and logistics eat <b>S$9.07</b>. This is healthy for pharmacy — but only if you protect that S$7.43 from deep discounts.</div>
+      </div>
+    `
+  },
+  {
+    icon: "⚠️", title: "Why Promos Can Kill You", sub: "The 30% discount trap",
+    html: `
+      <p>Your baseline profit is <b>S$7.43 per unit</b>. But when Guardian runs a promotion, <b>you</b> fund most of the discount — not Guardian. Here's what happens at each discount level:</p>
+      <div class="card">
+        ${[
+          ["No promo", "0%", "0%", 7.43, "Full profit", "var(--green)", "var(--soft-green)"],
+          ["20% off", "10%", "10%", 4.41, "Acceptable monthly", "var(--green)", "var(--soft-green)"],
+          ["25% off", "15%", "10%", 2.90, "Maximum safe depth", "var(--amber)", "var(--soft-amber)"],
+          ["30% off", "25%", "5%", -0.12, "YOU LOSE MONEY", "var(--red)", "var(--soft-red)"],
+          ["35% off", "35%", "0%", -3.13, "100% your cost!", "var(--red)", "var(--soft-red)"],
+          ["Mix & Match B2G1", "33%", "0%", -2.53, "100% your cost!", "var(--red)", "var(--soft-red)"],
+        ].map(r => `
+          <div class="promo-row" style="background:${r[6]}">
+            <div class="promo-depth">${r[0]}</div>
+            <div class="promo-detail">You pay: <b>${r[1]}</b> | Guardian pays: <b>${r[2]}</b></div>
+            <div class="promo-profit">
+              <div class="val" style="color:${r[5]}">${r[3]>=0?'S$'+r[3].toFixed(2):'(S$'+Math.abs(r[3]).toFixed(2)+')'}</div>
+              <div class="verdict" style="color:${r[5]}">${r[4]}</div>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+      <div class="callout red">
+        <div class="callout-label red">The trap explained</div>
+        <div class="callout-body">At <b>30% off</b>, Guardian only absorbs 5% — you absorb 25%. That 25% of the S$30.18 RRP (excl GST) = <b>S$7.55 cost to you per unit</b>. Your baseline profit is S$7.43 — so you actually <b>lose S$0.12 on every single unit sold</b> during that campaign. The more you sell at 30% off, the more money you lose. Guardian's brief says they run these regularly. <b>This is the #1 thing to negotiate.</b></div>
+      </div>
+    `
+  },
+  {
+    icon: "📊", title: "3 Scenarios Explained", sub: "Why 50% beats 80%",
+    html: `
+      <p>The model runs 3 scenarios based on how many of Guardian's ~150 stores you launch in. The counter-intuitive finding: <b>more stores ≠ more profit</b>.</p>
+      <div class="scenario-grid">
+        ${[
+          ["CONSERVATIVE","30%",45,"S$333K","S$29K","11.1%","33%","Too small","var(--amber)","var(--soft-amber)"],
+          ["BASE CASE","50%",75,"S$904K","S$105K","18.7%","90%","Sweet spot ✓","var(--green)","var(--soft-green)"],
+          ["AGGRESSIVE","80%",120,"S$1.04M","S$49K","8.9%","104%","Hits target but thin","var(--amber)","var(--soft-amber)"],
+        ].map(s => `
+          <div class="scenario-card" style="background:${s[9]};border-color:${s[8]}">
+            <div class="name">${s[0]}</div>
+            <div class="pct">${s[1]}</div>
+            <div class="stores">${s[2]} stores</div>
+            <div class="divider">
+              <div class="metric-label">Revenue</div>
+              <div class="metric-val" style="color:var(--navy)">${s[3]}</div>
+              <div class="metric-label" style="margin-top:6px">EBITDA</div>
+              <div class="metric-val" style="color:${s[8]}">${s[4]}</div>
+              <div class="metric-label" style="margin-top:6px">EBITDA margin</div>
+              <div class="metric-val" style="color:${s[8]};font-size:14px">${s[5]}</div>
+            </div>
+            <div class="verdict-pill" style="color:${s[8]}">${s[6]} of S$1M → ${s[7]}</div>
+          </div>
+        `).join("")}
+      </div>
+      <div class="card">
+        <div class="card-title">Why does 80% coverage make LESS profit than 50%?</div>
+        <p style="font-size:13px;line-height:1.7">
+          Three compounding effects:<br><br>
+          <b>1. Listing fees scale linearly:</b> 120 stores × 3 SKUs × S$200 = <b>S$72,000</b> vs. S$45,000 at 50%. That's S$27K more in fixed costs before you sell a single unit.<br><br>
+          <b>2. Velocity drops when you spread thin:</b> At 80% coverage, each store averages 0.55 units/SKU/day vs. 0.75 at 50%. Same marketing budget, 60% more stores — fewer promoters per store, less POSM impact.<br><br>
+          <b>3. Promo pressure increases:</b> Guardian pushes harder on promotions for wider rollouts (25% promo share vs. 18%), which erodes your per-unit margin further.<br><br>
+          <b>Net result:</b> Aggressive generates ~15% more revenue but ~53% less EBITDA. Base is the profit-maximising scenario for the first 6 months. Aggressive becomes optimal in Year 2 once listing fees are sunk.
+        </p>
+      </div>
+    `
+  },
+  {
+    icon: "💰", title: "Cash Flow & Timing", sub: "The S$261K cash gap",
+    html: `
+      <p>Even though the business is profitable on paper (S$105K EBITDA), you'll need <b>S$261K in cash</b> before Guardian pays you a single dollar. Here's why:</p>
+      <div class="card">
+        <div class="card-title">Month-by-month cash position (Base case)</div>
+        ${[
+          ["M1",-126420,0,-126420,"Pay listing fees (S$45K) + setup (S$7.5K) + first mfg deposit + freight + marketing launch"],
+          ["M2",-14470,0,-140890,"Marketing spend continues; no revenue yet — stock is still shipping"],
+          ["M3",-120537,0,-261427,"Second mfg payment lands (70% balance) + freight. PEAK CASH BURN ⚠️"],
+          ["M4",-51396,223821,-89002,"First Guardian payment arrives! (Net 60 on M2 invoices). Relief."],
+          ["M5",-7235,139888,43651,"Second Guardian payment. You're finally cash-positive! 🟢"],
+          ["M6",-113302,111910,42260,"Third payment + second PO balance. End with S$42K cash."],
+        ].map(m => {
+          const neg = m[3] < 0;
+          return `
+            <div class="cashflow-row">
+              <div class="cashflow-month" style="background:${neg?'var(--soft-red)':'var(--soft-green)'}">${m[0]}</div>
+              <div class="cashflow-body" style="background:${neg?'#FFF8F8':'#F8FFF8'};border-color:${neg?'#F0D0D0':'#D0F0D0'}">
+                <div class="top">
+                  <span>Out: <span style="color:var(--red);font-weight:600;font-family:monospace">(S$${Math.abs(m[1]).toLocaleString()})</span>
+                  ${m[2]>0?` | In: <span style="color:var(--green);font-weight:600;font-family:monospace">S$${m[2].toLocaleString()}</span>`:''}</span>
+                  <span style="font-size:12px;font-weight:700;color:${neg?'var(--red)':'var(--green)'};font-family:monospace">
+                    Cumulative: ${neg?'(S$'+Math.abs(m[3]).toLocaleString()+')':'S$'+m[3].toLocaleString()}
+                  </span>
+                </div>
+                <div class="events">${m[4]}</div>
+              </div>
+            </div>`;
+        }).join("")}
+      </div>
+      <div class="card">
+        <div class="card-title">Why the big gap? The Cash Conversion Cycle</div>
+        <div class="timeline-grid">
+          <div class="timeline-box"><div class="day">Day 0</div><div class="label">You pay factory</div><div class="note">30% deposit on PO</div></div>
+          <div class="timeline-box"><div class="day">Day 90</div><div class="label">Stock arrives SG</div><div class="note">After production + sea freight</div></div>
+          <div class="timeline-box"><div class="day">Day 150+</div><div class="label">Guardian pays you</div><div class="note">Net 60 after invoice</div></div>
+        </div>
+        <p style="font-size:13px;line-height:1.6"><b>120 days</b> between when you pay and when you get paid. That's 4 months of cash locked up. This is why you need S$261K on hand — and why negotiating <b>Net 30 instead of Net 60</b> payment terms is one of the four critical asks.</p>
+      </div>
+    `
+  },
+  {
+    icon: "🎯", title: "Break-Even & Velocity", sub: "How many units per store per day?",
+    html: `
+      <p>Break-even means: at what point does your profit from selling units cover all the fixed costs (listing fees, setup, marketing)?</p>
+      <div class="card">
+        <div class="card-title">Break-even math (Base case)</div>
+        <div class="breakeven-grid">
+          <div class="be-box" style="background:var(--soft-red)"><div class="label">Fixed costs</div><div class="val" style="color:var(--red)">S$163K</div><div class="note">Listing + setup + A&P</div></div>
+          <div class="be-divider">÷</div>
+          <div class="be-box" style="background:var(--soft-green)"><div class="label">Profit per unit</div><div class="val" style="color:var(--green)">S$7.43</div><div class="note">Contribution margin</div></div>
+          <div class="be-divider">=</div>
+          <div class="be-box" style="background:var(--soft-amber)"><div class="label">Break-even volume</div><div class="val" style="color:var(--amber)">~21,900</div><div class="note">units (= S$720K revenue)</div></div>
+        </div>
+        <p style="font-size:13px;line-height:1.6">You need to sell <b>~21,900 units</b> (about S$720K in revenue) just to cover your costs. That's 72% of the S$1M target. Everything above 21,900 units is profit. In the Base case you sell ~30,375 units — so you clear break-even by ~8,500 units.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">What does "velocity" mean?</div>
+        <p style="font-size:13px;line-height:1.7">
+          Velocity = <b>how many units of each SKU sell per store per day</b>. It's the single most important number in pharmacy retail.<br><br>
+          <b>Base case needs 0.75 units/SKU/store/day.</b> With 3 SKUs across 75 stores over 180 days, that's: 0.75 × 3 × 75 × 180 = 30,375 units.<br><br>
+          In real terms: each Guardian store sells about <b>2.25 packs total per day across all 3 flavours</b>. That's roughly one pack every 4–5 hours during trading hours. Achievable with good shelf position and promoter support, but it requires active marketing — products don't sell themselves off pharmacy shelves.
+        </p>
+      </div>
+    `
+  },
+  {
+    icon: "🏪", title: "Listing Fees & Setup", sub: "The cost of getting in",
+    html: `
+      <p>Before you sell a single unit, Guardian charges you <b>fixed fees</b> just to put your product on their shelves. This is standard in pharmacy retail — but it's a significant upfront cost.</p>
+      <div class="card">
+        <div class="card-title">Cost breakdown (Base case — 75 stores, 3 SKUs)</div>
+        ${[
+          ["Listing fees","75 stores × 3 SKUs × S$200","S$45,000","Per-store, per-SKU — scales with coverage"],
+          ["Vendor onboarding","One-time fee","S$5,500","Guardian vendor registration"],
+          ["E-commerce page","Guardian.sg landing page","S$2,000","One-time"],
+          ["Initial inventory","~9,000 units × S$9.07 landed","S$81,615","First PO — constrained by MOQ floor"],
+        ].map((r,i) => `
+          <div class="listing-row">
+            <div><div class="listing-name">${r[0]}</div><div class="listing-calc">${r[1]}</div></div>
+            <div style="text-align:right"><div class="listing-total">${r[2]}</div><div class="listing-note">${r[3]}</div></div>
+          </div>
+        `).join("")}
+        <div class="listing-row" style="background:var(--soft-amber);border-radius:6px;margin-top:8px">
+          <div class="listing-name" style="font-size:14px">TOTAL UPFRONT</div>
+          <div style="font-size:18px;font-weight:700;color:var(--amber);font-family:monospace">S$134,115</div>
+        </div>
+      </div>
+      <div class="callout amber">
+        <div class="callout-label amber">MOQ trap on Conservative</div>
+        <div class="callout-body">At 30% coverage (45 stores), you only need ~4,000 units. But the manufacturer's minimum order is 3,000 per SKU × 3 SKUs = <b>9,000 units</b>. So you're forced to produce 5,000 units more than demand — those sit in the warehouse burning shelf life. This is why the Conservative scenario has 12% wastage vs. 7% Base.</div>
+      </div>
+    `
+  },
+  {
+    icon: "📣", title: "Marketing & ROI", sub: "Where the S$80K goes",
+    html: `
+      <p>The A&P budget is 8% of the S$1M target = <b>S$80,000</b>. The plan prioritises highest-conversion activities first (in-store > sampling > influencer > digital).</p>
+      <div class="card">
+        ${[
+          ["In-store promoters", 30000, 37.5, 1440, "Highest conversion (18%) — person-to-person in pharmacy"],
+          ["Influencer marketing", 18000, 22.5, 1250, "18 micro-creators in kids/fitness/wellness"],
+          ["Paid digital", 12000, 15.0, 1200, "Meta + TikTok ads driving to Guardian"],
+          ["Events & atriums", 11000, 13.8, 1500, "Health Fiesta + mall activations"],
+          ["Sampling", 7800, 9.8, 1440, "12K mini-packs, 12% conversion rate"],
+        ].map(r => `
+          <div class="spend-row">
+            <div class="spend-top"><span class="spend-name">${r[0]}</span><span class="spend-val">S$${r[1].toLocaleString()}</span></div>
+            <div class="spend-bar"><div class="spend-fill" style="width:${r[2]}%"></div></div>
+            <div class="spend-meta"><span>${r[2]}% of budget | ${r[3].toLocaleString()} units driven</span><span>${r[4]}</span></div>
+          </div>
+        `).join("")}
+      </div>
+      <div class="stat-grid">
+        <div class="stat-box" style="background:var(--soft-green)">
+          <div class="stat-label">Overall marketing ROI</div>
+          <div class="stat-val" style="color:var(--green)">2.85x</div>
+          <div class="stat-note">S$225K revenue from S$79K spend</div>
+        </div>
+        <div class="stat-box" style="background:var(--soft-blue)">
+          <div class="stat-label">Avg cost per acquired unit</div>
+          <div class="stat-val" style="color:var(--navy)">S$11.54</div>
+          <div class="stat-note">vs. S$32.90 RRP = healthy ratio</div>
+        </div>
+      </div>
+    `
+  },
+  {
+    icon: "🎚️", title: "Sensitivity Analysis", sub: "What-if scenarios",
+    html: `
+      <p>The Sensitivity sheet answers: <b>"If I'm wrong about one assumption, how badly does it hurt?"</b> Each bar shows how much EBITDA swings when that driver moves ±20%.</p>
+      <div class="card">
+        <div class="card-title">EBITDA swing when each driver moves ±20% (Base case)</div>
+        ${[
+          ["RRP (selling price)", 83000, "Most powerful lever — defend the S$32.90"],
+          ["Velocity (units/store/day)", 60000, "Second most important — invest in activation"],
+          ["Landed COGS", 58000, "Driven by FX rate and manufacturing cost"],
+          ["Promo volume share", 13000, "Already disciplined in base — less swing"],
+          ["Listing fees", 9000, "Fixed cost — smallest relative impact"],
+        ].map(r => `
+          <div class="tornado-row">
+            <div class="tornado-top"><span class="tornado-driver">${r[0]}</span><span class="tornado-swing">±S$${(r[1]/1000).toFixed(0)}K</span></div>
+            <div class="tornado-bar">
+              <div class="tornado-left"><div class="tornado-red" style="width:${(r[1]/83000)*100}%"></div></div>
+              <div class="tornado-mid"></div>
+              <div class="tornado-right"><div class="tornado-green" style="width:${(r[1]/83000)*100}%"></div></div>
+            </div>
+            <div class="tornado-note">${r[2]}</div>
+          </div>
+        `).join("")}
+        <div style="text-align:center;font-size:11px;color:#999;margin-top:8px">← Worse | Base (S$105K) | Better →</div>
+      </div>
+      <div class="callout green">
+        <div class="callout-label green">Strategic priority order</div>
+        <div class="callout-body">
+          <b>1. Protect the price</b> (±S$83K swing) — don't agree to low RRP or deep permanent discounts.<br>
+          <b>2. Drive velocity</b> (±S$60K) — invest in promoters, sampling, shelf position.<br>
+          <b>3. Control COGS</b> (±S$58K) — hedge FX, negotiate manufacturer terms.<br>
+          Listing fees and promo share matter less — they're already managed in the base assumptions.
+        </div>
+      </div>
+    `
+  },
+  {
+    icon: "🤝", title: "The 4 Must-Haves", sub: "What to demand from Guardian",
+    html: `
+      <p>The model identifies <b>12 negotiation asks</b> worth S$169K total. Four of them are <b>non-negotiable</b> — without at least 3 of these 4, the recommendation flips to "don't launch."</p>
+      <div class="card">
+        ${[
+          ["#1: Listing fee waiver or 12-month amortisation","S$45,000","Biggest fixed cost. Without it, break-even jumps 6,000 units higher. Fallback: 50% waiver + amortise the rest.","var(--red)","var(--soft-red)"],
+          ["#2: Cap promo depth at 25%; Guardian funds ≥10pp","S$30,000","Prevents the 30% discount trap (negative CM per unit). This single ask protects S$30K of margin over 6 months.","var(--red)","var(--soft-red)"],
+          ["#3: Shelf-life: accept 10 months at delivery (vs 13)","S$18,000","Cuts wastage from 7% to 4%. Frees up one extra production cycle of saleable life. Fallback: 11 months + returns clause.","var(--red)","var(--soft-red)"],
+          ["#4: Net 30 payment terms (vs Net 60)","S$0 (P&L)","Doesn't change profit — but cuts peak cash requirement by ~S$80K. Could be the difference between funding the launch or not.","var(--amber)","var(--soft-amber)"],
+        ].map(r => `
+          <div class="ask-row" style="background:${r[4]};border-left-color:${r[3]}">
+            <div class="ask-top"><span class="ask-name">${r[0]}</span><span class="ask-value" style="color:${r[3]}">${r[1]}</span></div>
+            <div class="ask-body">${r[2]}</div>
+          </div>
+        `).join("")}
+      </div>
+      <div class="callout amber">
+        <div class="callout-label amber">Walk-away rule</div>
+        <div class="callout-body">If Guardian won't agree to at least 3 of these 4: <b>defer launch by 6 months</b>. Build DTC traction, seed in gyms and fitness channels, then re-engage Guardian with proven sell-through data — which dramatically improves your negotiating leverage.</div>
+      </div>
+    `
+  }
+];
+
+let current = 0;
+
+function render() {
+  const s = sections[current];
+  document.getElementById("content").innerHTML = `
+    <div class="section-title">${s.icon} ${s.title}</div>
+    <div class="section-sub">${s.sub}</div>
+    ${s.html}
+  `;
+  document.getElementById("pageNum").textContent = `${current+1} / ${sections.length}`;
+  document.getElementById("prev").disabled = current === 0;
+  const nextBtn = document.getElementById("next");
+  nextBtn.disabled = current === sections.length - 1;
+  nextBtn.className = current === sections.length - 1 ? "" : "next";
+
+  // Update nav
+  const navEl = document.getElementById("nav");
+  navEl.innerHTML = sections.map((s,i) => `<button class="${i===current?'active':''}" onclick="goTo(${i})">${s.icon} ${s.title}</button>`).join("");
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function go(dir) { current = Math.max(0, Math.min(sections.length-1, current+dir)); render(); }
+function goTo(i) { current = i; render(); }
+render();
+</script>
+</body>
+</html>
